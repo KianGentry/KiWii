@@ -48,6 +48,9 @@ if (BUILD_TESTING)
     )
     target_include_directories(config-test PRIVATE include)
     add_test(NAME config-test COMMAND config-test)
+    add_test(NAME example-config-test COMMAND sh
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/example_config_test.sh"
+        "${CMAKE_CURRENT_SOURCE_DIR}/.env.example")
 
     add_executable(gamespy-qr-test
         tests/gamespy_qr_test.cpp
