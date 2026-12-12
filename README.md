@@ -6,6 +6,7 @@ Requirements:
 
 - C++20 compiler (g++)
 - CMake 3.20 or newer (cmake)
+- OpenSSL development headers and libraries (libssl-dev / devel)
 - Python 3 (python3)
 
 ## Docker
