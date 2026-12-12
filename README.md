@@ -11,6 +11,7 @@ Requirements:
 
 Copy `.env.example` to `.env` and set `MKWII_ADVERTISED_ADDRESS` to the server's LAN IPv4 address.
 Invalid IPv4 addresses are rejected at startup.
+See [LAN setup](docs/lan-setup.md) for port permissions and troubleshooting.
 
 ## Docker
 
