@@ -9,6 +9,8 @@ Requirements:
 - OpenSSL development headers and libraries (libssl-dev / devel)
 - Python 3 (python3)
 
+Copy `.env.example` to `.env` and set `MKWII_ADVERTISED_ADDRESS` to the server's LAN IPv4 address.
+
 ## Docker
 
 ```sh
