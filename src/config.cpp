@@ -1,5 +1,6 @@
 #include "mkwii/config.h"
 
+#include <arpa/inet.h>
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
@@ -12,6 +13,15 @@ std::string required_environment(const char* name) {
     const char* value = std::getenv(name);
     if (value == nullptr || *value == '\0') {
         throw std::runtime_error(std::string("missing required environment variable: ") + name);
+    }
+    return value;
+}
+
+std::string required_ipv4_environment(const char* name) {
+    const std::string value = required_environment(name);
+    in_addr address{};
+    if (inet_pton(AF_INET, value.c_str(), &address) != 1) {
+        throw std::runtime_error(std::string("invalid IPv4 address in environment variable: ") + name);
     }
     return value;
 }
@@ -41,7 +51,7 @@ std::string optional_environment(const char* name, const char* fallback) {
 Config config_from_environment() {
     return Config{
         required_environment("MKWII_SERVER_NAME"),
-        required_environment("MKWII_ADVERTISED_ADDRESS"),
+        required_ipv4_environment("MKWII_ADVERTISED_ADDRESS"),
         port_environment("MKWII_HEALTH_PORT", 8080),
         port_environment("MKWII_DNS_PORT", 53),
         port_environment("MKWII_NAS_PORT", 80),

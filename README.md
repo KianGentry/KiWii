@@ -10,6 +10,7 @@ Requirements:
 - Python 3 (python3)
 
 Copy `.env.example` to `.env` and set `MKWII_ADVERTISED_ADDRESS` to the server's LAN IPv4 address.
+Invalid IPv4 addresses are rejected at startup.
 
 ## Docker
 

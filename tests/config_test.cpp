@@ -1,7 +1,10 @@
 #include "mkwii/config.h"
 
+#include <array>
 #include <cassert>
 #include <cstdlib>
+#include <stdexcept>
+#include <string>
 
 int main() {
     setenv("MKWII_SERVER_NAME", "test-server", 1);
@@ -29,5 +32,22 @@ int main() {
     assert(config.relay_port == 22000);
     assert(config.game_port == 28910);
     assert(config.gamespy_secret_key == "9r3Rmy");
+
+    setenv("MKWII_ADVERTISED_ADDRESS", "127.0.0.1", 1);
+    assert(mkwii::config_from_environment().advertised_address == "127.0.0.1");
+
+    for (const char* address : std::array{
+            "", "localhost", "::1", "256.0.0.1", "192x0.2.1",
+            "192.0.2.1.extra", "192.168.01.1"}) {
+        setenv("MKWII_ADVERTISED_ADDRESS", address, 1);
+        bool rejected = false;
+        try {
+            mkwii::config_from_environment();
+        } catch (const std::runtime_error& error) {
+            rejected = true;
+            assert(std::string(error.what()).find("MKWII_ADVERTISED_ADDRESS") != std::string::npos);
+        }
+        assert(rejected);
+    }
     return 0;
 }
