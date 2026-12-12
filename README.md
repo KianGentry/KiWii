@@ -46,8 +46,8 @@ Health is at `http://127.0.0.1:8080/` with the example config. Curl to get a qui
 ## Internet deployment
 
 Set `MKWII_SERVER_NAME` and `MKWII_ADVERTISED_ADDRESS` in `.env` before starting
-Compose. `MKWII_ADVERTISED_ADDRESS` must be the public IPv4 address or hostname
-that resolves to the KiWii host, not the container address.
+Compose. `MKWII_ADVERTISED_ADDRESS` must be the public IPv4 address of the
+KiWii host, not a hostname or container address.
 
 Forward these currently implemented listeners from the public Internet:
 

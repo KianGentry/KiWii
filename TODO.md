@@ -75,7 +75,7 @@
 
 ## Internet Deployment
 
-- [ ] Configure `MKWII_ADVERTISED_ADDRESS` for the public address or hostname
+- [ ] Configure `MKWII_ADVERTISED_ADDRESS` for the public IPv4 address
 - [x] Document required router forwarding for TCP and UDP ports
 - [ ] Forward DNS port `53` TCP/UDP to KiWii
 - [ ] Forward NAS TCP `80`
