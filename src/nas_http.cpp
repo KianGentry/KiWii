@@ -12,7 +12,6 @@
 namespace mkwii {
 namespace {
 
-// generate random text of specified length using alphanumeric characters
 std::string random_text(std::size_t length) {
 	static std::mt19937 generator(std::random_device{}());
 	constexpr std::string_view alphabet =
@@ -27,13 +26,11 @@ std::string random_text(std::size_t length) {
 	return value;
 }
 
-// base64 encode input, padding with asterisks for incomplete final groups
 std::string base64_encode(std::string_view value) {
 	constexpr std::string_view alphabet =
 		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	std::string encoded;
 	for (std::size_t index = 0; index < value.size(); index += 3) {
-		// read up to 3 bytes and pack into 24-bit chunk
 		const unsigned int first = static_cast<unsigned char>(value[index]);
 		const unsigned int second =
 			index + 1 < value.size()
@@ -45,7 +42,6 @@ std::string base64_encode(std::string_view value) {
 				: 0;
 		const unsigned int chunk = (first << 16) | (second << 8) | third;
 
-		// encode chunk as 4 base64 characters (or padding)
 		encoded += alphabet[(chunk >> 18) & 0x3f];
 		encoded += alphabet[(chunk >> 12) & 0x3f];
 		encoded +=
@@ -55,7 +51,6 @@ std::string base64_encode(std::string_view value) {
 	return encoded;
 }
 
-// get current UTC time as Nintendo format string (YYYYMMDDhhmmss)
 std::string current_datetime() {
 	const std::time_t now = std::time(nullptr);
 	std::tm utc_time{};
@@ -66,23 +61,9 @@ std::string current_datetime() {
 	return value;
 }
 
-// extract userid parameter value from request body
-std::string request_user_id(const std::string &request) {
-	const std::size_t body_start = request.find("\r\n\r\n");
-	const std::size_t user_id_start = request.find("userid=", body_start);
-	if (user_id_start == std::string::npos) {
-		return {};
-	}
-
-	const std::size_t value_start = user_id_start + 7;
-	const std::size_t value_end = request.find('&', value_start);
-	return request.substr(value_start, value_end - value_start);
-}
-
 struct LoginSession {
 	std::string challenge;
 	std::string token;
-	std::string request_body;
 	std::string profile_id;
 };
 
@@ -106,8 +87,6 @@ std::vector<FriendInfoRecord> friend_info_records;
 std::mutex friend_info_mutex;
 std::uint64_t next_friend_info_record_id = 1;
 
-// extract HTTP body from request (everything after blank line separating
-// headers)
 std::string request_body(const std::string &request) {
 	const std::size_t body_start = request.find("\r\n\r\n");
 	if (body_start == std::string::npos) {
@@ -118,13 +97,19 @@ std::string request_body(const std::string &request) {
 
 std::string request_parameter(const std::string &request, std::string_view name) {
 	const std::string marker = std::string(name) + "=";
-	const std::size_t value_start = request.find(marker, request.find("\r\n\r\n"));
+	const std::string body = request_body(request);
+	const std::size_t value_start = body.find(marker);
 	if (value_start == std::string::npos) {
 		return {};
 	}
 	const std::size_t first = value_start + marker.size();
-	const std::size_t last = request.find('&', first);
-	return request.substr(first, last == std::string::npos ? std::string::npos : last - first);
+	const std::size_t last = body.find('&', first);
+	return body.substr(first, last == std::string::npos ? std::string::npos : last - first);
+}
+
+bool is_http_post_to(const std::string &request, std::string_view path) {
+	const std::string prefix = "POST " + std::string(path) + " ";
+	return request.compare(0, prefix.size(), prefix) == 0;
 }
 
 std::string profile_id_for_user(const std::string &user_id) {
@@ -153,8 +138,7 @@ std::string nas_account_create_response(const std::string &request) {
 			account_user_ids.emplace(account_key, user_id);
 		}
 	}
-	const std::string profile_id = profile_id_for_user(user_id);
-	(void)profile_id;
+	profile_id_for_user(user_id);
 	const std::string response_body =
 		"retry=" + base64_encode("0") +
 		"&returncd=" + base64_encode("002") +
@@ -287,7 +271,6 @@ void reset_nas_http_state_for_testing() {
 	}
 }
 
-// generic connectivity check response
 std::string nas_connectivity_response() {
 	return "HTTP/1.1 200 OK\r\n"
 		"Content-Type: text/html\r\n"
@@ -299,14 +282,13 @@ std::string nas_connectivity_response() {
 		"ok";
 }
 
-// process NAS login request and generate appropriate response
 std::string nas_response_for_request(const std::string &request) {
-	if (request.find("POST /ac ") != std::string::npos &&
-		request.find("action=YWNjdGNyZWF0ZQ%2A%2A") != std::string::npos) {
+	if (is_http_post_to(request, "/ac") &&
+		request_parameter(request, "action") == "YWNjdGNyZWF0ZQ%2A%2A") {
 		return nas_account_create_response(request);
 	}
 
-	if (request.find("POST /SakeStorageServer/StorageServer.asmx ") != std::string::npos) {
+	if (is_http_post_to(request, "/SakeStorageServer/StorageServer.asmx")) {
 		const std::string action = sake_action(request);
 		const std::string body = request_body(request);
 		const std::string owner = xml_value(body, "loginTicket");
@@ -318,17 +300,16 @@ std::string nas_response_for_request(const std::string &request) {
 		}
 	}
 
-	if (request.find("POST /ac ") == std::string::npos ||
-		request.find("action=bG9naW4%2A") == std::string::npos) {
+	if (!is_http_post_to(request, "/ac") ||
+		request_parameter(request, "action") != "bG9naW4%2A") {
 		return nas_connectivity_response();
 	}
 
-	const std::string user_id = request_user_id(request);
+	const std::string user_id = request_parameter(request, "userid");
 	const std::string profile_id = profile_id_for_user(user_id);
 	const LoginSession session{
 		random_text(8),
 		"NDS" + random_text(80),
-		request_body(request),
 		profile_id,
 	};
 	std::lock_guard<std::mutex> lock(login_sessions_mutex);
