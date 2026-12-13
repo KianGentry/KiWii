@@ -39,6 +39,9 @@ std::string request_value(const std::string& request, std::string_view key) {
 
     const std::size_t first = value_start + search.size();
     const std::size_t last = request.find('\\', first);
+    if (last == std::string::npos) {
+        return request.substr(first);
+    }
     return request.substr(first, last - first);
 }
 
