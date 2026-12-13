@@ -1,6 +1,7 @@
 #include "mkwii/gamespy_qr.h"
 
 #include <algorithm>
+#include <charconv>
 #include <iomanip>
 #include <random>
 #include <sstream>
@@ -13,6 +14,45 @@ constexpr std::uint8_t availability_command = 0x09;
 constexpr std::uint8_t heartbeat_command = 0x03;
 constexpr std::uint8_t zero_session_id[] = {0x00, 0x00, 0x00, 0x00};
 constexpr char game_name[] = "mariokartwii";
+
+std::vector<std::uint8_t> session_packet(std::uint8_t command,
+	std::uint32_t session_id) {
+	std::vector<std::uint8_t> packet = {
+		0xfe,
+		0xfd,
+		command,
+		static_cast<std::uint8_t>(session_id & 0xff),
+		static_cast<std::uint8_t>((session_id >> 8) & 0xff),
+		static_cast<std::uint8_t>((session_id >> 16) & 0xff),
+		static_cast<std::uint8_t>((session_id >> 24) & 0xff),
+	};
+	return packet;
+}
+
+bool parse_ipv4(const std::string &address,
+	unsigned int (&octets)[4]) {
+	std::size_t start = 0;
+	for (std::size_t index = 0; index < 4; ++index) {
+		const std::size_t end =
+			index == 3 ? address.size() : address.find('.', start);
+		if (end == std::string::npos || end == start) {
+			return false;
+		}
+		const char *first = address.data() + start;
+		const char *last = address.data() + end;
+		unsigned int value = 0;
+		const auto result = std::from_chars(first, last, value);
+		if (result.ec != std::errc{} || result.ptr != last || value > 255) {
+			return false;
+		}
+		octets[index] = value;
+		start = end + 1;
+		if (index != 3 && start > address.size()) {
+			return false;
+		}
+	}
+	return start == address.size() + 1;
+}
 
 std::string challenge_text() {
 	static std::mt19937 generator(std::random_device{}());
@@ -72,10 +112,20 @@ std::string base64_encode(const std::vector<std::uint8_t> &input) {
 	return output;
 }
 
+std::vector<std::uint8_t> encoded_challenge_response(
+	const std::string &challenge, const std::string &secret_key) {
+	if (secret_key.empty()) {
+		return {};
+	}
+	std::vector<std::uint8_t> plaintext(challenge.begin(), challenge.end());
+	std::vector<std::uint8_t> encrypted =
+		rc4_transform(secret_key, plaintext);
+	encrypted.push_back(0x00);
+	return encrypted;
+}
+
 } // namespace
 
-// verify packet is a valid mario kart wii availability request, checking
-// command byte, session id, and game name
 bool is_mariokartwii_availability_request(
 	const std::vector<std::uint8_t> &packet) {
 	constexpr std::size_t expected_size =
@@ -114,7 +164,7 @@ std::uint32_t qr_session_id(const std::vector<std::uint8_t> &packet) {
 }
 
 std::string qr_field_value(const std::vector<std::uint8_t> &packet, const std::string &key) {
-	if (packet.size() <= 5) {
+	if (packet.size() <= 5 || key.empty()) {
 		return {};
 	}
 	const std::string payload(packet.begin() + 5, packet.end());
@@ -128,36 +178,24 @@ std::string qr_field_value(const std::vector<std::uint8_t> &packet, const std::s
 	return payload.substr(first, value_end - first);
 }
 
-// generate GameSpy QR availability response to indicate this server is running
 std::vector<std::uint8_t> availability_response() {
 	return {0xfe, 0xfd, 0x09, 0x00, 0x00, 0x00, 0x00};
 }
 
 std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id, const std::string &address, std::uint16_t port) {
-	std::istringstream address_stream(address);
-	unsigned int first = 0;
-	unsigned int second = 0;
-	unsigned int third = 0;
-	unsigned int fourth = 0;
-	char separator = 0;
-	address_stream >> first >> separator >> second >> separator >> third >>
-		separator >> fourth;
+	unsigned int octets[4]{};
+	if (!parse_ipv4(address, octets)) {
+		return {};
+	}
 
 	std::ostringstream challenge;
 	challenge << challenge_text() << "00" << std::uppercase << std::hex
-			<< std::setfill('0') << std::setw(2) << first << std::setw(2)
-			<< second << std::setw(2) << third << std::setw(2) << fourth
+			<< std::setfill('0') << std::setw(2) << octets[0] << std::setw(2)
+			<< octets[1] << std::setw(2) << octets[2] << std::setw(2) << octets[3]
 			<< std::setw(4) << port;
 
-	std::vector<std::uint8_t> response = {
-		0xfe,
-		0xfd,
-		0x01,
-		static_cast<std::uint8_t>(session_id & 0xff),
-		static_cast<std::uint8_t>((session_id >> 8) & 0xff),
-		static_cast<std::uint8_t>((session_id >> 16) & 0xff),
-		static_cast<std::uint8_t>((session_id >> 24) & 0xff),
-	};
+	std::vector<std::uint8_t> response =
+		session_packet(0x01, session_id);
 	const std::string challenge_value = challenge.str();
 	response.insert(response.end(), challenge_value.begin(), challenge_value.end());
 	response.push_back(0x00);
@@ -165,15 +203,7 @@ std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id, const 
 }
 
 std::vector<std::uint8_t> qr_registered_response(std::uint32_t session_id) {
-	return {
-		0xfe,
-		0xfd,
-		0x0a,
-		static_cast<std::uint8_t>(session_id & 0xff),
-		static_cast<std::uint8_t>((session_id >> 8) & 0xff),
-		static_cast<std::uint8_t>((session_id >> 16) & 0xff),
-		static_cast<std::uint8_t>((session_id >> 24) & 0xff),
-	};
+	return session_packet(0x0a, session_id);
 }
 
 bool qr_challenge_matches(const std::vector<std::uint8_t> &packet, const std::string &challenge, const std::string &secret_key) {
@@ -181,10 +211,8 @@ bool qr_challenge_matches(const std::vector<std::uint8_t> &packet, const std::st
 		return false;
 	}
 
-	std::vector<std::uint8_t> plaintext(challenge.begin(), challenge.end());
-	std::vector<std::uint8_t> encrypted =
-		rc4_transform(secret_key, plaintext);
-	encrypted.push_back(0x00);
+	const std::vector<std::uint8_t> encrypted =
+		encoded_challenge_response(challenge, secret_key);
 	const std::string expected = base64_encode(encrypted);
 	const auto response_begin = packet.begin() + 5;
 	const auto response_end =
@@ -197,10 +225,8 @@ qr_client_challenge_response(std::uint32_t session_id, const std::string &challe
 	if (secret_key.empty()) {
 		return {};
 	}
-	std::vector<std::uint8_t> plaintext(challenge.begin(), challenge.end());
 	std::vector<std::uint8_t> encrypted =
-		rc4_transform(secret_key, plaintext);
-	encrypted.push_back(0x00);
+		encoded_challenge_response(challenge, secret_key);
 	const std::string encoded = base64_encode(encrypted);
 	std::vector<std::uint8_t> response = {
 		0x01,

@@ -138,6 +138,12 @@ void test_challenge_response() {
 		challenge_text.compare(6, 14, "00C0A80154ECC9") == 0);
 	check(test_name, "challenge should be NUL terminated",
 		!challenge.empty() && challenge.back() == 0x00);
+	check(test_name, "invalid IPv4 address should not produce a challenge",
+		mkwii::qr_challenge_response(
+			0x053795ef, "999.168.1.84", 60617).empty());
+	check(test_name, "malformed IPv4 address should not produce a challenge",
+		mkwii::qr_challenge_response(
+			0x053795ef, "192.168.1", 60617).empty());
 
 	check_equal(test_name, "registered response differs",
 		mkwii::qr_registered_response(0x053795ef),
