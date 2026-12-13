@@ -73,16 +73,16 @@ int run_server(const Config &config) {
     }
 
     std::cout << "server '" << config.server_name << "' started\n"
-              << "advertised address: " << config.advertised_address << '\n'
-              << "DNS UDP/TCP port: " << config.dns_port << '\n'
-              << "NAS HTTP port: " << config.nas_port << '\n'
-              << "GameSpy QR port: " << config.qr_port << '\n'
-              << "GameSpy NATNEG port: " << config.natneg_port << '\n'
-              << "GameSpy profile port: " << config.profile_port << '\n'
-              << "GameSpy player search port: " << config.player_search_port << '\n'
-              << "GameSpy gamestats port: " << config.gamestats_port << '\n'
-              << "GameSpy relay port: " << config.relay_port << '\n'
-              << "GameSpy browser port: " << config.game_port << '\n';
+            << "advertised address: " << config.advertised_address << '\n'
+            << "DNS UDP/TCP port: " << config.dns_port << '\n'
+            << "NAS HTTP port: " << config.nas_port << '\n'
+            << "GameSpy QR port: " << config.qr_port << '\n'
+            << "GameSpy NATNEG port: " << config.natneg_port << '\n'
+            << "GameSpy profile port: " << config.profile_port << '\n'
+            << "GameSpy player search port: " << config.player_search_port << '\n'
+            << "GameSpy gamestats port: " << config.gamestats_port << '\n'
+            << "GameSpy relay port: " << config.relay_port << '\n'
+            << "GameSpy browser port: " << config.game_port << '\n';
 
     std::vector<std::thread> workers;
     while (keep_running != 0) {
@@ -104,8 +104,7 @@ int run_server(const Config &config) {
             handle_dns_packet(dns_socket, config.advertised_address);
         }
         if (FD_ISSET(dns_tcp_socket, &readable)) {
-            workers.emplace_back(handle_dns_tcp_connection, dns_tcp_socket,
-                                 config.advertised_address);
+            workers.emplace_back(handle_dns_tcp_connection, dns_tcp_socket, config.advertised_address);
         }
         if (FD_ISSET(natneg_socket, &readable)) {
             handle_natneg_packet(natneg_socket);

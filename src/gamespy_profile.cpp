@@ -12,8 +12,7 @@ namespace mkwii {
 namespace {
 
 constexpr char keepalive_message[] = "\\ka\\\\final\\";
-constexpr std::string_view text_alphabet =
-    "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+constexpr std::string_view text_alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 std::string random_text(std::size_t length, std::string_view alphabet) {
     static std::mt19937 generator(std::random_device{}());

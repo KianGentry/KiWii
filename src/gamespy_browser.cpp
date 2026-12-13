@@ -52,8 +52,7 @@ bool parse_browser_request(const std::vector<std::uint8_t> &packet,
 	while (field_start < field_text.size()) {
 		const std::size_t separator = field_text.find('\\', field_start);
 		const std::string field = field_text.substr(
-			field_start, separator == std::string::npos ? std::string::npos
-			                                           : separator - field_start);
+			field_start, separator == std::string::npos ? std::string::npos : separator - field_start);
 		if (!field.empty()) {
 			request.fields.push_back(field);
 		}

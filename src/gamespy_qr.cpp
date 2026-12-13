@@ -37,8 +37,8 @@ rc4_transform(std::string_view key, const std::vector<std::uint8_t> &input) {
 	std::size_t swap_index = 0;
 	for (std::size_t index = 0; index < state.size(); ++index) {
 		swap_index = (swap_index + state[index] +
-					  static_cast<std::uint8_t>(key[index % key.size()])) &
-					 0xff;
+					static_cast<std::uint8_t>(key[index % key.size()])) &
+					0xff;
 		std::swap(state[index], state[swap_index]);
 	}
 
@@ -62,8 +62,7 @@ std::string base64_encode(const std::vector<std::uint8_t> &input) {
 		const std::size_t remaining = input.size() - index;
 		const std::uint32_t value =
 			static_cast<std::uint32_t>(input[index]) << 16 |
-			(remaining > 1 ? static_cast<std::uint32_t>(input[index + 1]) << 8
-						   : 0) |
+			(remaining > 1 ? static_cast<std::uint32_t>(input[index + 1]) << 8 : 0) |
 			(remaining > 2 ? input[index + 2] : 0);
 		output += alphabet[(value >> 18) & 0x3f];
 		output += alphabet[(value >> 12) & 0x3f];
@@ -90,8 +89,7 @@ bool is_mariokartwii_availability_request(
 		return false;
 	}
 
-	return std::equal(std::begin(game_name), std::end(game_name),
-					  packet.begin() + 5);
+	return std::equal(std::begin(game_name), std::end(game_name), packet.begin() + 5);
 }
 
 bool is_mariokartwii_heartbeat(const std::vector<std::uint8_t> &packet) {
@@ -103,22 +101,19 @@ bool is_mariokartwii_heartbeat(const std::vector<std::uint8_t> &packet) {
 	const std::string local_ip_marker = std::string("localip0") + '\0';
 	const std::string game_name_marker =
 		std::string("gamename") + '\0' + game_name + '\0';
-	return payload.find(local_ip_marker) == 0 &&
-		   payload.find(game_name_marker) != std::string::npos;
+	return payload.find(local_ip_marker) == 0 && payload.find(game_name_marker) != std::string::npos;
 }
 
 std::uint32_t qr_session_id(const std::vector<std::uint8_t> &packet) {
 	if (packet.size() < 5) {
 		return 0;
 	}
-	return static_cast<std::uint32_t>(packet[1]) |
-		   (static_cast<std::uint32_t>(packet[2]) << 8) |
-		   (static_cast<std::uint32_t>(packet[3]) << 16) |
-		   (static_cast<std::uint32_t>(packet[4]) << 24);
+	return static_cast<std::uint32_t>(packet[1]) | (static_cast<std::uint32_t>(packet[2]) << 8) |
+		(static_cast<std::uint32_t>(packet[3]) << 16) |
+		(static_cast<std::uint32_t>(packet[4]) << 24);
 }
 
-std::string qr_field_value(const std::vector<std::uint8_t> &packet,
-						   const std::string &key) {
+std::string qr_field_value(const std::vector<std::uint8_t> &packet, const std::string &key) {
 	if (packet.size() <= 5) {
 		return {};
 	}
@@ -138,9 +133,7 @@ std::vector<std::uint8_t> availability_response() {
 	return {0xfe, 0xfd, 0x09, 0x00, 0x00, 0x00, 0x00};
 }
 
-std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id,
-												const std::string &address,
-												std::uint16_t port) {
+std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id, const std::string &address, std::uint16_t port) {
 	std::istringstream address_stream(address);
 	unsigned int first = 0;
 	unsigned int second = 0;
@@ -152,9 +145,9 @@ std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id,
 
 	std::ostringstream challenge;
 	challenge << challenge_text() << "00" << std::uppercase << std::hex
-			  << std::setfill('0') << std::setw(2) << first << std::setw(2)
-			  << second << std::setw(2) << third << std::setw(2) << fourth
-			  << std::setw(4) << port;
+			<< std::setfill('0') << std::setw(2) << first << std::setw(2)
+			<< second << std::setw(2) << third << std::setw(2) << fourth
+			<< std::setw(4) << port;
 
 	std::vector<std::uint8_t> response = {
 		0xfe,
@@ -166,8 +159,7 @@ std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id,
 		static_cast<std::uint8_t>((session_id >> 24) & 0xff),
 	};
 	const std::string challenge_value = challenge.str();
-	response.insert(response.end(), challenge_value.begin(),
-					challenge_value.end());
+	response.insert(response.end(), challenge_value.begin(), challenge_value.end());
 	response.push_back(0x00);
 	return response;
 }
@@ -184,9 +176,7 @@ std::vector<std::uint8_t> qr_registered_response(std::uint32_t session_id) {
 	};
 }
 
-bool qr_challenge_matches(const std::vector<std::uint8_t> &packet,
-						  const std::string &challenge,
-						  const std::string &secret_key) {
+bool qr_challenge_matches(const std::vector<std::uint8_t> &packet, const std::string &challenge, const std::string &secret_key) {
 	if (packet.size() < 7 || packet[0] != 0x01 || secret_key.empty()) {
 		return false;
 	}
@@ -203,9 +193,7 @@ bool qr_challenge_matches(const std::vector<std::uint8_t> &packet,
 }
 
 std::vector<std::uint8_t>
-qr_client_challenge_response(std::uint32_t session_id,
-							 const std::string &challenge,
-							 const std::string &secret_key) {
+qr_client_challenge_response(std::uint32_t session_id, const std::string &challenge, const std::string &secret_key) {
 	if (secret_key.empty()) {
 		return {};
 	}

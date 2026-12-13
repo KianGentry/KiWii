@@ -35,8 +35,7 @@ bool send_all(int socket_fd, const char *data, std::size_t size) {
 
 void set_receive_timeout(int socket_fd, int seconds) {
     const timeval receive_timeout{seconds, 0};
-    setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &receive_timeout,
-               sizeof(receive_timeout));
+    setsockopt(socket_fd, SOL_SOCKET, SO_RCVTIMEO, &receive_timeout, sizeof(receive_timeout));
 }
 
 namespace {

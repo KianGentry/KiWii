@@ -116,8 +116,7 @@ std::string request_body(const std::string &request) {
 	return request.substr(body_start + 4);
 }
 
-std::string request_parameter(const std::string &request,
-							  std::string_view name) {
+std::string request_parameter(const std::string &request, std::string_view name) {
 	const std::string marker = std::string(name) + "=";
 	const std::size_t value_start = request.find(marker, request.find("\r\n\r\n"));
 	if (value_start == std::string::npos) {
@@ -125,8 +124,7 @@ std::string request_parameter(const std::string &request,
 	}
 	const std::size_t first = value_start + marker.size();
 	const std::size_t last = request.find('&', first);
-	return request.substr(first, last == std::string::npos ? std::string::npos
-															 : last - first);
+	return request.substr(first, last == std::string::npos ? std::string::npos : last - first);
 }
 
 std::string profile_id_for_user(const std::string &user_id) {
@@ -163,10 +161,10 @@ std::string nas_account_create_response(const std::string &request) {
 		"&userid=" + base64_encode(user_id) +
 		"&datetime=" + base64_encode(current_datetime()) + "\r\n";
 	return "HTTP/1.1 200 OK\r\n"
-		   "Content-Type: text/plain\r\n"
-		   "Content-Length: " + std::to_string(response_body.size()) +
-		   "\r\nNODE: wifiappe1\r\nConnection: close\r\n\r\n" +
-		   response_body;
+		"Content-Type: text/plain\r\n"
+		"Content-Length: " + std::to_string(response_body.size()) +
+		"\r\nNODE: wifiappe1\r\nConnection: close\r\n\r\n" +
+		response_body;
 }
 
 std::string xml_value(const std::string &xml, std::string_view name) {
@@ -209,9 +207,9 @@ std::string sake_response(std::string body) {
 		"xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">"
 		"<soap:Body>" + body + "</soap:Body></soap:Envelope>";
 	return "HTTP/1.1 200 OK\r\n"
-		   "Content-Type: text/xml; charset=utf-8\r\n"
-		   "Content-Length: " + std::to_string(envelope.size()) + "\r\n"
-		   "Connection: close\r\n\r\n" + envelope;
+		"Content-Type: text/xml; charset=utf-8\r\n"
+		"Content-Length: " + std::to_string(envelope.size()) + "\r\n"
+		"Connection: close\r\n\r\n" + envelope;
 }
 
 std::string sake_get_my_records_response(const std::string &owner) {
@@ -224,9 +222,9 @@ std::string sake_get_my_records_response(const std::string &owner) {
 				continue;
 			}
 			values << "<value><recordid>" << record.record_id
-			       << "</recordid><gameid>" << record.game_id
-			       << "</gameid><tableid>" << record.table_id
-			       << "</tableid><info>" << record.info << "</info></value>";
+				<< "</recordid><gameid>" << record.game_id
+				<< "</gameid><tableid>" << record.table_id
+				<< "</tableid><info>" << record.info << "</info></value>";
 		}
 	}
 	values << "</values>";
@@ -273,13 +271,13 @@ LoginCredentials credentials_for_token(const std::string &token) {
 // generic connectivity check response
 std::string nas_connectivity_response() {
 	return "HTTP/1.1 200 OK\r\n"
-		   "Content-Type: text/html\r\n"
-		   "Content-Length: 2\r\n"
-		   "X-Organization: Nintendo\r\n"
-		   "Server: BigIP\r\n"
-		   "Connection: close\r\n"
-		   "\r\n"
-		   "ok";
+		"Content-Type: text/html\r\n"
+		"Content-Length: 2\r\n"
+		"X-Organization: Nintendo\r\n"
+		"Server: BigIP\r\n"
+		"Connection: close\r\n"
+		"\r\n"
+		"ok";
 }
 
 // process NAS login request and generate appropriate response
@@ -324,14 +322,14 @@ std::string nas_response_for_request(const std::string &request) {
 		"&token=" + base64_encode(session.token) +
 		"&datetime=" + base64_encode(current_datetime()) + "\r\n";
 	return "HTTP/1.1 200 OK\r\n"
-		   "Content-Type: text/plain\r\n"
-		   "Content-Length: " +
-		   std::to_string(login_body.size()) +
-		   "\r\n"
-		   "NODE: wifiappe1\r\n"
-		   "Connection: close\r\n"
-		   "\r\n" +
-		   login_body;
+		"Content-Type: text/plain\r\n"
+		"Content-Length: " +
+		std::to_string(login_body.size()) +
+		"\r\n"
+		"NODE: wifiappe1\r\n"
+		"Connection: close\r\n"
+		"\r\n" +
+		login_body;
 }
 
 } // namespace mkwii

@@ -26,8 +26,7 @@ std::vector<std::uint8_t> dns_a_response(
 	std::istringstream address_stream(address);
 	unsigned int octets[4]{};
 	char separator = 0;
-	if (!(address_stream >> octets[0] >> separator >> octets[1] >> separator >>
-		  octets[2] >> separator >> octets[3]) ||
+	if (!(address_stream >> octets[0] >> separator >> octets[1] >> separator >> octets[2] >> separator >> octets[3]) ||
 		separator != '.' || octets[0] > 255 || octets[1] > 255 ||
 		octets[2] > 255 || octets[3] > 255) {
 		return {};

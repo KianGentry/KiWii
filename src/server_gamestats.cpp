@@ -66,8 +66,7 @@ void handle_gamestats_connection(int gamestats_socket) {
     std::string request_buffer;
     std::array<char, 4096> request_chunk{};
     while (true) {
-        const ssize_t packet_size = recv(client_socket, request_chunk.data(),
-                                         request_chunk.size(), 0);
+        const ssize_t packet_size = recv(client_socket, request_chunk.data(), request_chunk.size(), 0);
         if (packet_size <= 0) {
             break;
         }

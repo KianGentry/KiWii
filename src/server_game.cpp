@@ -64,9 +64,7 @@ void handle_natneg_packet(int natneg_socket) {
     for (const std::uint8_t byte : packet) {
         formatted_packet << std::setw(2) << static_cast<unsigned int>(byte);
     }
-    std::cout << "GameSpy NATNEG record 0x" << std::setw(2)
-              << static_cast<unsigned int>(packet[7]) << " ("
-              << packet.size() << " bytes): " << formatted_packet.str() << '\n';
+    std::cout << "GameSpy NATNEG record 0x" << std::setw(2) << static_cast<unsigned int>(packet[7]) << " (" << packet.size() << " bytes): " << formatted_packet.str() << '\n';
     client.address = client_address.sin_addr.s_addr;
     client.port = ntohs(client_address.sin_port);
     const std::vector<std::uint8_t> response = natneg_init_ack(packet);
@@ -74,8 +72,7 @@ void handle_natneg_packet(int natneg_socket) {
            reinterpret_cast<sockaddr *>(&client_address), client_address_length);
 
     std::lock_guard<std::mutex> lock(natneg_sessions_mutex);
-    for (auto session_iterator = natneg_sessions.begin();
-         session_iterator != natneg_sessions.end();) {
+    for (auto session_iterator = natneg_sessions.begin(); session_iterator != natneg_sessions.end();) {
         bool active = false;
         for (const auto &[index, stored_client] : session_iterator->second) {
             if (now - stored_client.last_seen < std::chrono::seconds(30)) {
@@ -137,8 +134,7 @@ void handle_game_connection(int game_socket) {
         const std::vector<std::uint8_t> response =
             browser_empty_server_list(request, "0.0.0.0", 0);
         if (!response.empty()) {
-            send_all(client_socket, reinterpret_cast<const char *>(response.data()),
-                     response.size());
+            send_all(client_socket, reinterpret_cast<const char *>(response.data()), response.size());
         }
     }
     close(client_socket);

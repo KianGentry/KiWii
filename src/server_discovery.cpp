@@ -63,10 +63,8 @@ void handle_dns_tcp_connection(int dns_socket, const std::string &address) {
         const std::uint8_t response_length[] = {
             static_cast<std::uint8_t>((response.size() >> 8) & 0xff),
             static_cast<std::uint8_t>(response.size() & 0xff)};
-        send_all(client_socket, reinterpret_cast<const char *>(response_length),
-                 sizeof(response_length));
-        send_all(client_socket, reinterpret_cast<const char *>(response.data()),
-                 response.size());
+        send_all(client_socket, reinterpret_cast<const char *>(response_length), sizeof(response_length));
+        send_all(client_socket, reinterpret_cast<const char *>(response.data()), response.size());
     }
     close(client_socket);
 }
@@ -113,9 +111,7 @@ void handle_qr_packet(int qr_socket, const std::string &secret_key) {
             const std::string unique_nick = qr_field_value(packet, "uniquenick");
             upsert_online_session({
                 session_id,
-                !profile_id.empty() ? profile_id
-                                     : (!user_id.empty() ? user_id
-                                                         : std::to_string(session_id)),
+                !profile_id.empty() ? profile_id : (!user_id.empty() ? user_id : std::to_string(session_id)),
                 unique_nick,
                 qr_field_value(packet, "gamename"),
                 inet_ntoa(client_address.sin_addr),
@@ -128,12 +124,10 @@ void handle_qr_packet(int qr_socket, const std::string &secret_key) {
             sendto(qr_socket, response.data(), response.size(), 0,
                    reinterpret_cast<sockaddr *>(&client_address), client_address_length);
             const auto challenge_end = std::find(response.begin() + 7, response.end(), 0x00);
-            qr_challenges.emplace(session_id,
-                                  std::string(response.begin() + 7, challenge_end));
+            qr_challenges.emplace(session_id, std::string(response.begin() + 7, challenge_end));
             std::cout << "GameSpy QR challenge sent for session " << session_id << "\n";
         }
-        std::cout << "GameSpy QR heartbeat for session " << session_id << " (state "
-                  << (state_changed.empty() ? "unchanged" : state_changed) << ")\n";
+        std::cout << "GameSpy QR heartbeat for session " << session_id << " (state " << (state_changed.empty() ? "unchanged" : state_changed) << ")\n";
         return;
     }
     if (!is_mariokartwii_availability_request(packet)) {
@@ -142,8 +136,7 @@ void handle_qr_packet(int qr_socket, const std::string &secret_key) {
     const std::vector<std::uint8_t> response = availability_response();
     sendto(qr_socket, response.data(), response.size(), 0,
            reinterpret_cast<sockaddr *>(&client_address), client_address_length);
-    std::cout << "GameSpy QR availability request from "
-              << inet_ntoa(client_address.sin_addr) << '\n';
+    std::cout << "GameSpy QR availability request from " << inet_ntoa(client_address.sin_addr) << '\n';
 }
 
 void handle_relay_connection(int relay_socket, SSL_CTX *ssl_context) {
@@ -181,8 +174,7 @@ void handle_relay_connection(int relay_socket, SSL_CTX *ssl_context) {
         for (const std::uint8_t byte : packet) {
             formatted_packet << std::setw(2) << static_cast<unsigned int>(byte);
         }
-        std::cout << "GameSpy relay request (" << packet.size()
-                  << " bytes): " << formatted_packet.str() << '\n';
+        std::cout << "GameSpy relay request (" << packet.size() << " bytes): " << formatted_packet.str() << '\n';
     }
     if (ssl != nullptr) {
         SSL_shutdown(ssl);
@@ -200,14 +192,12 @@ std::string player_search_response(const std::string &request) {
         const std::size_t value_start = opids_marker + 7;
         const std::size_t value_end = request.find('\\', value_start);
         const std::string opids = request.substr(
-            value_start, value_end == std::string::npos ? std::string::npos
-                                                         : value_end - value_start);
+            value_start, value_end == std::string::npos ? std::string::npos : value_end - value_start);
         std::size_t start = 0;
         while (start <= opids.size()) {
             const std::size_t separator = opids.find('|', start);
             const std::string opid = opids.substr(
-                start, separator == std::string::npos ? std::string::npos
-                                                       : separator - start);
+                start, separator == std::string::npos ? std::string::npos : separator - start);
             if (!opid.empty()) {
                 requested_profiles.push_back(opid);
             }
@@ -218,8 +208,7 @@ std::string player_search_response(const std::string &request) {
         }
     }
     for (const OnlineSession &session : online_sessions_for_profiles(requested_profiles)) {
-        response += "\\o\\" + session.profile_id + "\\uniquenick\\" +
-                    session.unique_nick;
+        response += "\\o\\" + session.profile_id + "\\uniquenick\\" + session.unique_nick;
     }
     return response + "\\oldone\\\\final\\";
 }

@@ -35,8 +35,7 @@ void handle_nas_connection(int nas_socket) {
                 break;
             }
         }
-        const ssize_t request_size = recv(client_socket, request_chunk,
-                                          sizeof(request_chunk), 0);
+        const ssize_t request_size = recv(client_socket, request_chunk, sizeof(request_chunk), 0);
         if (request_size <= 0) {
             break;
         }

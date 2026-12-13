@@ -22,10 +22,8 @@ std::mutex profile_write_mutex;
 std::unordered_map<std::string, int> active_profiles;
 std::unordered_map<std::string, std::unordered_set<std::string>> pending_requests;
 
-std::string buddy_message(const std::string &command, const std::string &source,
-                          const std::string &message) {
-    return "\\bm\\" + command + "\\f\\" + source + "\\date\\" +
-           std::to_string(std::time(nullptr)) + "\\msg\\" + message + "\\final\\";
+std::string buddy_message(const std::string &command, const std::string &source, const std::string &message) {
+    return "\\bm\\" + command + "\\f\\" + source + "\\date\\" + std::to_string(std::time(nullptr)) + "\\msg\\" + message + "\\final\\";
 }
 
 void send_profile_message(int socket_fd, const std::string &message) {
@@ -58,8 +56,7 @@ void handle_profile_connection(int profile_socket) {
     std::string request_buffer;
     char request_chunk[4096];
     while (true) {
-        const ssize_t packet_size = recv(client_socket, request_chunk,
-                                        sizeof(request_chunk), 0);
+        const ssize_t packet_size = recv(client_socket, request_chunk, sizeof(request_chunk), 0);
         if (packet_size <= 0) {
             break;
         }
@@ -77,15 +74,9 @@ void handle_profile_connection(int profile_socket) {
                 send_all(client_socket, response.data(), response.size());
             } else if (is_profile_login(request)) {
                 const std::size_t token_marker = request.find("\\authtoken\\");
-                const std::size_t token_start = token_marker == std::string::npos
-                                                    ? std::string::npos
-                                                    : token_marker + 11;
-                const std::size_t token_end = token_start == std::string::npos
-                                                  ? std::string::npos
-                                                  : request.find('\\', token_start);
-                const std::string token = token_start == std::string::npos
-                                              ? std::string()
-                                              : request.substr(token_start, token_end - token_start);
+                const std::size_t token_start = token_marker == std::string::npos ? std::string::npos : token_marker + 11;
+                const std::size_t token_end = token_start == std::string::npos ? std::string::npos : request.find('\\', token_start);
+                const std::string token = token_start == std::string::npos ? std::string() : request.substr(token_start, token_end - token_start);
                 credentials = credentials_for_token(token);
                 const std::string response =
                     profile_login_response(request, server_challenge, credentials);
@@ -114,8 +105,7 @@ void handle_profile_connection(int profile_socket) {
                     if (found != active_profiles.end()) {
                         send_profile_message(
                             found->second,
-                            buddy_message("2", credentials.profile_id,
-                                          "\\r\\n\\r\\n|signed|KiWii"));
+                            buddy_message("2", credentials.profile_id, "\\r\\n\\r\\n|signed|KiWii"));
                     }
                 }
             } else if (is_profile_authadd(request)) {
@@ -125,8 +115,7 @@ void handle_profile_connection(int profile_socket) {
                     pending_requests[credentials.profile_id].erase(source);
                     const auto found = active_profiles.find(source);
                     if (found != active_profiles.end()) {
-                        send_profile_message(found->second,
-                                             buddy_message("4", credentials.profile_id, ""));
+                        send_profile_message(found->second, buddy_message("4", credentials.profile_id, ""));
                     }
                 }
             } else if (is_profile_delbuddy(request)) {
