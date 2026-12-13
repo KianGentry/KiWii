@@ -99,9 +99,7 @@ SSL_CTX *create_relay_ssl_context() {
     X509_gmtime_adj(X509_get_notAfter(certificate), 60 * 60 * 24 * 365);
     X509_set_pubkey(certificate, key);
     X509_NAME *name = X509_get_subject_name(certificate);
-    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC,
-                               reinterpret_cast<const unsigned char *>("mkwii"),
-                               -1, -1, 0);
+    X509_NAME_add_entry_by_txt(name, "CN", MBSTRING_ASC, reinterpret_cast<const unsigned char *>("mkwii"), -1, -1, 0);
     X509_set_issuer_name(certificate, name);
     if (X509_sign(certificate, key, EVP_sha256()) == 0 ||
         SSL_CTX_use_certificate(context, certificate) != 1 ||

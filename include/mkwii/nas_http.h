@@ -18,6 +18,8 @@ std::string nas_response_for_request(const std::string& request);
 
 LoginCredentials credentials_for_token(const std::string& token);
 
+void reset_nas_http_state_for_testing();
+
 }  // namespace mkwii
 
 #endif  // MKWII_NAS_HTTP_H

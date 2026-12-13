@@ -268,6 +268,25 @@ LoginCredentials credentials_for_token(const std::string &token) {
 	return {};
 }
 
+void reset_nas_http_state_for_testing() {
+	{
+		std::lock_guard<std::mutex> lock(login_sessions_mutex);
+		login_sessions.clear();
+	}
+	{
+		std::lock_guard<std::mutex> lock(account_mutex);
+		account_user_ids.clear();
+		user_profile_ids.clear();
+		next_user_id = 1000000000001ULL;
+		next_profile_id = 1;
+	}
+	{
+		std::lock_guard<std::mutex> lock(friend_info_mutex);
+		friend_info_records.clear();
+		next_friend_info_record_id = 1;
+	}
+}
+
 // generic connectivity check response
 std::string nas_connectivity_response() {
 	return "HTTP/1.1 200 OK\r\n"
