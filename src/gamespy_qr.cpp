@@ -98,7 +98,7 @@ bool is_mariokartwii_heartbeat(const std::vector<std::uint8_t> &packet) {
 	}
 
 	const std::string payload(packet.begin() + 5, packet.end());
-	const std::string local_ip_marker = std::string("localip0") + '\0';
+	const std::string local_ip_marker = std::string("localip") + '\0';
 	const std::string game_name_marker =
 		std::string("gamename") + '\0' + game_name + '\0';
 	return payload.find(local_ip_marker) == 0 && payload.find(game_name_marker) != std::string::npos;
