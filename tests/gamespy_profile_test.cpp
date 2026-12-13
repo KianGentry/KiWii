@@ -111,6 +111,8 @@ void test_request_types() {
 		mkwii::profile_field_value(status, "locstring").empty());
 	check(test_name, "missing field should remain empty",
 		mkwii::profile_field_value(status, "missing").empty());
+	check(test_name, "empty field key should remain empty",
+		mkwii::profile_field_value(status, "").empty());
 	check(test_name, "key with no trailing separator should not throw",
 		mkwii::profile_field_value("\\status\\1", "status") == "1");
 }
