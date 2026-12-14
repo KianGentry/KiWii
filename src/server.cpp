@@ -1,12 +1,14 @@
 #include "mkwii/server.h"
 #include "mkwii/server_internal.h"
 
+#include <chrono>
 #include <csignal>
+#include <future>
 #include <iostream>
 #include <sys/select.h>
 #include <sys/socket.h>
-#include <thread>
 #include <unistd.h>
+#include <utility>
 #include <vector>
 
 namespace mkwii {
@@ -20,6 +22,26 @@ void close_sockets(const std::vector<int> &sockets) {
     for (const int socket_fd : sockets) {
         if (socket_fd >= 0) {
             close(socket_fd);
+        }
+    }
+}
+
+template <typename Function, typename... Args>
+void start_worker(std::vector<std::future<void>> &workers,
+    Function &&function, Args &&...args) {
+    workers.emplace_back(std::async(std::launch::async,
+        std::forward<Function>(function), std::forward<Args>(args)...));
+}
+
+void reap_finished_workers(std::vector<std::future<void>> &workers) {
+    auto worker = workers.begin();
+    while (worker != workers.end()) {
+        if (worker->wait_for(std::chrono::seconds(0)) ==
+            std::future_status::ready) {
+            worker->get();
+            worker = workers.erase(worker);
+        } else {
+            ++worker;
         }
     }
 }
@@ -84,8 +106,10 @@ int run_server(const Config &config) {
             << "GameSpy relay port: " << config.relay_port << '\n'
             << "GameSpy browser port: " << config.game_port << '\n';
 
-    std::vector<std::thread> workers;
+    std::vector<std::future<void>> workers;
     while (keep_running != 0) {
+        reap_finished_workers(workers);
+
         timeval timeout{1, 0};
         fd_set readable{};
         FD_ZERO(&readable);
@@ -104,28 +128,32 @@ int run_server(const Config &config) {
             handle_dns_packet(dns_socket, config.advertised_address);
         }
         if (FD_ISSET(dns_tcp_socket, &readable)) {
-            workers.emplace_back(handle_dns_tcp_connection, dns_tcp_socket, config.advertised_address);
+            start_worker(workers, handle_dns_tcp_connection,
+                dns_tcp_socket, config.advertised_address);
         }
         if (FD_ISSET(natneg_socket, &readable)) {
             handle_natneg_packet(natneg_socket);
         }
         if (FD_ISSET(game_socket, &readable)) {
-            workers.emplace_back(handle_game_connection, game_socket);
+            start_worker(workers, handle_game_connection, game_socket);
         }
         if (FD_ISSET(nas_socket, &readable)) {
-            workers.emplace_back(handle_nas_connection, nas_socket);
+            start_worker(workers, handle_nas_connection, nas_socket);
         }
         if (FD_ISSET(profile_socket, &readable)) {
-            workers.emplace_back(handle_profile_connection, profile_socket);
+            start_worker(workers, handle_profile_connection, profile_socket);
         }
         if (FD_ISSET(player_search_socket, &readable)) {
-            workers.emplace_back(handle_player_search_connection, player_search_socket);
+            start_worker(workers, handle_player_search_connection,
+                player_search_socket);
         }
         if (FD_ISSET(gamestats_socket, &readable)) {
-            workers.emplace_back(handle_gamestats_connection, gamestats_socket);
+            start_worker(workers, handle_gamestats_connection,
+                gamestats_socket);
         }
         if (FD_ISSET(relay_socket, &readable)) {
-            workers.emplace_back(handle_relay_connection, relay_socket, relay_ssl_context);
+            start_worker(workers, handle_relay_connection,
+                relay_socket, relay_ssl_context);
         }
         if (FD_ISSET(health_socket, &readable)) {
             const int client_socket = accept(health_socket, nullptr, nullptr);
@@ -139,8 +167,8 @@ int run_server(const Config &config) {
         }
     }
 
-    for (std::thread &worker : workers) {
-        worker.join();
+    for (std::future<void> &worker : workers) {
+        worker.get();
     }
     SSL_CTX_free(relay_ssl_context);
     close_sockets(sockets);
