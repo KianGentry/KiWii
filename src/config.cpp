@@ -1,6 +1,7 @@
 #include "mkwii/config.h"
 
 #include <arpa/inet.h>
+#include <charconv>
 #include <cstdlib>
 #include <stdexcept>
 #include <string>
@@ -33,8 +34,12 @@ std::uint16_t port_environment(const char* name, std::uint16_t fallback) {
         return fallback;
     }
 
-    const unsigned long port = std::stoul(value);
-    if (port == 0 || port > 65535) {
+    unsigned int port = 0;
+    const std::string input(value);
+    const auto parsed = std::from_chars(
+        input.data(), input.data() + input.size(), port);
+    if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
+        port == 0 || port > 65535) {
         throw std::runtime_error(std::string("invalid port in environment variable: ") + name);
     }
     return static_cast<std::uint16_t>(port);

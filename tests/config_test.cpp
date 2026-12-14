@@ -33,6 +33,17 @@ int main() {
     assert(config.game_port == 28910);
     assert(config.gamespy_secret_key == "9r3Rmy");
 
+    setenv("MKWII_HEALTH_PORT", "18080junk", 1);
+    bool invalid_port_rejected = false;
+    try {
+        mkwii::config_from_environment();
+    } catch (const std::runtime_error& error) {
+        invalid_port_rejected = true;
+        assert(std::string(error.what()).find("MKWII_HEALTH_PORT") != std::string::npos);
+    }
+    assert(invalid_port_rejected);
+    setenv("MKWII_HEALTH_PORT", "18080", 1);
+
     setenv("MKWII_ADVERTISED_ADDRESS", "127.0.0.1", 1);
     assert(mkwii::config_from_environment().advertised_address == "127.0.0.1");
 
