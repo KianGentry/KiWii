@@ -3,25 +3,60 @@
 #include <sstream>
 
 namespace mkwii {
+namespace {
+
+std::uint16_t read_u16_be(const std::vector<std::uint8_t> &packet,
+	std::size_t offset) {
+	return static_cast<std::uint16_t>(
+		(static_cast<std::uint16_t>(packet[offset]) << 8) |
+		packet[offset + 1]);
+}
+
+bool valid_query_header(const std::vector<std::uint8_t> &request) {
+	return (request[2] & 0x80) == 0 &&
+		(request[2] & 0x78) == 0 &&
+		read_u16_be(request, 4) == 1;
+}
+
+bool read_question_end(const std::vector<std::uint8_t> &request,
+	std::size_t &question_end) {
+	std::size_t offset = 12;
+	std::size_t name_length = 0;
+	while (offset < request.size()) {
+		const std::size_t label_length = request[offset++];
+		if (label_length == 0) {
+			question_end = offset;
+			return question_end + 4 <= request.size();
+		}
+		if (label_length > 63 || label_length > request.size() - offset) {
+			return false;
+		}
+		name_length += label_length + 1;
+		if (name_length > 255) {
+			return false;
+		}
+		offset += label_length;
+	}
+	return false;
+}
+
+} // namespace
 
 std::vector<std::uint8_t> dns_a_response(
 	const std::vector<std::uint8_t> &request, const std::string &address) {
-	if (request.size() < 12) {
+	if (request.size() < 12 || !valid_query_header(request)) {
 		return {};
 	}
 
-	std::size_t question_end = 12;
-	while (question_end < request.size() && request[question_end] != 0) {
-		const std::size_t label_length = request[question_end];
-		if (label_length > 63 || question_end + label_length + 1 >= request.size()) {
-			return {};
-		}
-		question_end += label_length + 1;
-	}
-	if (question_end + 5 > request.size()) {
+	std::size_t question_end = 0;
+	if (!read_question_end(request, question_end)) {
 		return {};
 	}
-	question_end += 5;
+	if (read_u16_be(request, question_end) != 1 ||
+		read_u16_be(request, question_end + 2) != 1) {
+		return {};
+	}
+	question_end += 4;
 
 	std::istringstream address_stream(address);
 	unsigned int octets[4]{};

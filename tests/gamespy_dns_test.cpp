@@ -23,5 +23,21 @@ int main() {
 	assert(mkwii::dns_a_response(truncated, "192.168.1.42").empty());
 	assert(mkwii::dns_a_response(request, "256.168.1.42").empty());
 	assert(mkwii::dns_a_response(request, "192.168.1.42.extra").empty());
+
+	std::vector<std::uint8_t> aaaa_request = request;
+	aaaa_request[18] = 0x1c;
+	assert(mkwii::dns_a_response(aaaa_request, "192.168.1.42").empty());
+
+	std::vector<std::uint8_t> non_in_request = request;
+	non_in_request[20] = 0x03;
+	assert(mkwii::dns_a_response(non_in_request, "192.168.1.42").empty());
+
+	std::vector<std::uint8_t> no_question_request = request;
+	no_question_request[5] = 0x00;
+	assert(mkwii::dns_a_response(no_question_request, "192.168.1.42").empty());
+
+	std::vector<std::uint8_t> multiple_question_request = request;
+	multiple_question_request[5] = 0x02;
+	assert(mkwii::dns_a_response(multiple_question_request, "192.168.1.42").empty());
 	return 0;
 }
