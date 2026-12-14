@@ -73,8 +73,7 @@ bool parse_browser_request(const std::vector<std::uint8_t> &packet,
 		offset + browser_challenge_size > packet.size()) {
 		return false;
 	}
-	request.challenge.assign(packet.begin() + offset,
-		packet.begin() + offset + browser_challenge_size);
+	request.challenge.assign(packet.begin() + offset, packet.begin() + offset + browser_challenge_size);
 	offset += browser_challenge_size;
 	request.filter = read_c_string(packet, offset);
 	const std::string field_text = read_c_string(packet, offset);

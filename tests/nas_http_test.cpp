@@ -79,8 +79,7 @@ std::string soap_request(std::string_view action, std::string_view body) {
 }
 
 std::string base64_decode(std::string_view encoded) {
-	constexpr std::string_view alphabet =
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	constexpr std::string_view alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	std::string decoded;
 	for (std::size_t index = 0; index + 3 < encoded.size(); index += 4) {
 		const auto value = [&alphabet](char character) {

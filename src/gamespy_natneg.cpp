@@ -44,8 +44,7 @@ bool parse_natneg_init(const std::vector<std::uint8_t> &packet,
 	return !client.game_name.empty();
 }
 
-std::vector<std::uint8_t> natneg_init_ack(
-	const std::vector<std::uint8_t> &init_packet) {
+std::vector<std::uint8_t> natneg_init_ack(const std::vector<std::uint8_t> &init_packet) {
 	if (!is_natneg_init(init_packet)) {
 		return {};
 	}
@@ -72,8 +71,7 @@ std::vector<std::uint8_t> natneg_connect(
 	return response;
 }
 
-std::vector<std::uint8_t> natneg_connect_ack(
-	const std::vector<std::uint8_t> &packet) {
+std::vector<std::uint8_t> natneg_connect_ack(const std::vector<std::uint8_t> &packet) {
 	if (!has_natneg_header(packet) || packet[7] != 0x06) {
 		return {};
 	}

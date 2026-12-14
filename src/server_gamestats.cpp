@@ -56,8 +56,7 @@ void handle_gamestats_connection(int gamestats_socket) {
         return;
     }
 
-    const std::string challenge =
-        "\\lc\\1\\challenge\\" + random_challenge() + "\\id\\1\\final\\";
+    const std::string challenge = "\\lc\\1\\challenge\\" + random_challenge() + "\\id\\1\\final\\";
     if (!send_gamespy_message(client_socket, challenge)) {
         close(client_socket);
         return;

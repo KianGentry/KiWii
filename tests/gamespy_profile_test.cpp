@@ -63,22 +63,17 @@ void test_login_challenge() {
 
 void test_request_types() {
 	constexpr std::string_view test_name = "request types";
-	const std::string login =
-		"\\login\\\\challenge\\client\\authtoken\\NDStoken\\id\\1\\final\\";
-	const std::string getprofile =
-		"\\getprofile\\\\sesskey\\12345678\\profileid\\1\\id\\2\\final\\";
+	const std::string login = "\\login\\\\challenge\\client\\authtoken\\NDStoken\\id\\1\\final\\";
+	const std::string getprofile = "\\getprofile\\\\sesskey\\12345678\\profileid\\1\\id\\2\\final\\";
 	const std::string updatepro =
 		"\\updatepro\\\\sesskey\\12345678\\firstname\\Wii:RMCP"
 		"\\partnerid\\11\\final\\";
 	const std::string status =
 		"\\status\\1\\sesskey\\12345678\\statstring\\/SCM/1/SCN/0/VER/90"
 		"\\locstring\\\\final\\";
-	const std::string addbuddy =
-		"\\addbuddy\\sesskey\\12345678\\newprofileid\\2\\reason\\\\final\\";
-	const std::string authadd =
-		"\\authadd\\sesskey\\12345678\\fromprofileid\\1\\sig\\abc\\final\\";
-	const std::string delbuddy =
-		"\\delbuddy\\sesskey\\12345678\\delprofileid\\2\\final\\";
+	const std::string addbuddy = "\\addbuddy\\sesskey\\12345678\\newprofileid\\2\\reason\\\\final\\";
+	const std::string authadd = "\\authadd\\sesskey\\12345678\\fromprofileid\\1\\sig\\abc\\final\\";
+	const std::string delbuddy = "\\delbuddy\\sesskey\\12345678\\delprofileid\\2\\final\\";
 
 	check(test_name, "login request was rejected",
 		mkwii::is_profile_login(login));
@@ -119,8 +114,7 @@ void test_request_types() {
 
 void test_getprofile_response() {
 	constexpr std::string_view test_name = "get-profile response";
-	const std::string getprofile =
-		"\\getprofile\\\\sesskey\\12345678\\profileid\\1\\id\\2\\final\\";
+	const std::string getprofile = "\\getprofile\\\\sesskey\\12345678\\profileid\\1\\id\\2\\final\\";
 	const mkwii::LoginCredentials credentials{
 		"", "", "MTQyMDIzMjMyMDc0Ng%2A%2A", "1"};
 
@@ -144,13 +138,11 @@ void test_getprofile_response() {
 
 void test_login_response() {
 	constexpr std::string_view test_name = "login response";
-	const std::string login =
-		"\\login\\\\challenge\\client\\authtoken\\NDStoken\\id\\1\\final\\";
+	const std::string login = "\\login\\\\challenge\\client\\authtoken\\NDStoken\\id\\1\\final\\";
 	const mkwii::LoginCredentials credentials{
 		"nas-challenge", "NDS-test-token", "0000000000002", "7"};
 
-	const std::string response =
-		mkwii::profile_login_response(login, "SERVERCHALL", credentials);
+	const std::string response = mkwii::profile_login_response(login, "SERVERCHALL", credentials);
 
 	check(test_name, "login response prefix differs",
 		response.compare(0, 14, "\\lc\\2\\sesskey\\") == 0);
@@ -163,8 +155,7 @@ void test_login_response() {
 
 	mkwii::LoginCredentials default_credentials{
 		"nas-challenge", "NDS-test-token", "", "1"};
-	const std::string default_response =
-		mkwii::profile_login_response(login, "SERVERCHALL", default_credentials);
+	const std::string default_response = mkwii::profile_login_response(login, "SERVERCHALL", default_credentials);
 	check_contains(test_name, default_response,
 		"\\userid\\0000000000002\\");
 }

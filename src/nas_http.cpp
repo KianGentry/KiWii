@@ -14,8 +14,7 @@ namespace {
 
 std::string random_text(std::size_t length) {
 	static std::mt19937 generator(std::random_device{}());
-	constexpr std::string_view alphabet =
-		"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+	constexpr std::string_view alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 	std::uniform_int_distribution<std::size_t> distribution(0, alphabet.size() - 1);
 
 	std::string value;
@@ -27,8 +26,7 @@ std::string random_text(std::size_t length) {
 }
 
 std::string base64_encode(std::string_view value) {
-	constexpr std::string_view alphabet =
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	constexpr std::string_view alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	std::string encoded;
 	for (std::size_t index = 0; index < value.size(); index += 3) {
 		const unsigned int first = static_cast<unsigned char>(value[index]);
@@ -44,8 +42,7 @@ std::string base64_encode(std::string_view value) {
 
 		encoded += alphabet[(chunk >> 18) & 0x3f];
 		encoded += alphabet[(chunk >> 12) & 0x3f];
-		encoded +=
-			index + 1 < value.size() ? alphabet[(chunk >> 6) & 0x3f] : '*';
+		encoded += index + 1 < value.size() ? alphabet[(chunk >> 6) & 0x3f] : '*';
 		encoded += index + 2 < value.size() ? alphabet[chunk & 0x3f] : '*';
 	}
 	return encoded;

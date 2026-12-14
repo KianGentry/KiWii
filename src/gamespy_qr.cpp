@@ -33,8 +33,7 @@ bool parse_ipv4(const std::string &address,
 	unsigned int (&octets)[4]) {
 	std::size_t start = 0;
 	for (std::size_t index = 0; index < 4; ++index) {
-		const std::size_t end =
-			index == 3 ? address.size() : address.find('.', start);
+		const std::size_t end = index == 3 ? address.size() : address.find('.', start);
 		if (end == std::string::npos || end == start) {
 			return false;
 		}
@@ -94,8 +93,7 @@ rc4_transform(std::string_view key, const std::vector<std::uint8_t> &input) {
 }
 
 std::string base64_encode(const std::vector<std::uint8_t> &input) {
-	constexpr char alphabet[] =
-		"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 	std::string output;
 	for (std::size_t index = 0; index < input.size(); index += 3) {
 		const std::size_t remaining = input.size() - index;
@@ -124,8 +122,7 @@ std::vector<std::uint8_t> encoded_challenge_response(
 
 } // namespace
 
-bool is_mariokartwii_availability_request(
-	const std::vector<std::uint8_t> &packet) {
+bool is_mariokartwii_availability_request(const std::vector<std::uint8_t> &packet) {
 	constexpr std::size_t expected_size = 1 + sizeof(zero_session_id) + sizeof(game_name);
 	if (packet.size() != expected_size || packet[0] != availability_command) {
 		return false;
