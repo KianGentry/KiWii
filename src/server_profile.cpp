@@ -115,8 +115,7 @@ void handle_profile_connection(int profile_socket) {
     LoginCredentials credentials;
     std::string firstname;
     std::string lastname;
-    const std::string server_challenge =
-        profile_field_value(login_challenge, "challenge");
+    const std::string server_challenge = profile_field_value(login_challenge, "challenge");
     send_profile_message(client_socket, login_challenge);
 
     std::string request_buffer;

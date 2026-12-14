@@ -57,8 +57,7 @@ bool parse_ipv4(const std::string &address,
 std::string challenge_text() {
 	static std::mt19937 generator(std::random_device{}());
 	constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-	std::uniform_int_distribution<std::size_t> distribution(
-		0, sizeof(alphabet) - 2);
+	std::uniform_int_distribution<std::size_t> distribution(0, sizeof(alphabet) - 2);
 
 	std::string value;
 	for (int index = 0; index < 6; ++index) {
@@ -118,8 +117,7 @@ std::vector<std::uint8_t> encoded_challenge_response(
 		return {};
 	}
 	std::vector<std::uint8_t> plaintext(challenge.begin(), challenge.end());
-	std::vector<std::uint8_t> encrypted =
-		rc4_transform(secret_key, plaintext);
+	std::vector<std::uint8_t> encrypted = rc4_transform(secret_key, plaintext);
 	encrypted.push_back(0x00);
 	return encrypted;
 }
@@ -128,8 +126,7 @@ std::vector<std::uint8_t> encoded_challenge_response(
 
 bool is_mariokartwii_availability_request(
 	const std::vector<std::uint8_t> &packet) {
-	constexpr std::size_t expected_size =
-		1 + sizeof(zero_session_id) + sizeof(game_name);
+	constexpr std::size_t expected_size = 1 + sizeof(zero_session_id) + sizeof(game_name);
 	if (packet.size() != expected_size || packet[0] != availability_command) {
 		return false;
 	}
@@ -149,8 +146,7 @@ bool is_mariokartwii_heartbeat(const std::vector<std::uint8_t> &packet) {
 
 	const std::string payload(packet.begin() + 5, packet.end());
 	const std::string local_ip_marker = std::string("localip") + '\0';
-	const std::string game_name_marker =
-		std::string("gamename") + '\0' + game_name + '\0';
+	const std::string game_name_marker = std::string("gamename") + '\0' + game_name + '\0';
 	return payload.find(local_ip_marker) == 0 && payload.find(game_name_marker) != std::string::npos;
 }
 
@@ -194,8 +190,7 @@ std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id, const 
 			<< octets[1] << std::setw(2) << octets[2] << std::setw(2) << octets[3]
 			<< std::setw(4) << port;
 
-	std::vector<std::uint8_t> response =
-		session_packet(0x01, session_id);
+	std::vector<std::uint8_t> response = session_packet(0x01, session_id);
 	const std::string challenge_value = challenge.str();
 	response.insert(response.end(), challenge_value.begin(), challenge_value.end());
 	response.push_back(0x00);
@@ -211,12 +206,10 @@ bool qr_challenge_matches(const std::vector<std::uint8_t> &packet, const std::st
 		return false;
 	}
 
-	const std::vector<std::uint8_t> encrypted =
-		encoded_challenge_response(challenge, secret_key);
+	const std::vector<std::uint8_t> encrypted = encoded_challenge_response(challenge, secret_key);
 	const std::string expected = base64_encode(encrypted);
 	const auto response_begin = packet.begin() + 5;
-	const auto response_end =
-		packet.back() == 0x00 ? packet.end() - 1 : packet.end();
+	const auto response_end = packet.back() == 0x00 ? packet.end() - 1 : packet.end();
 	return std::string(response_begin, response_end) == expected;
 }
 
@@ -225,8 +218,7 @@ qr_client_challenge_response(std::uint32_t session_id, const std::string &challe
 	if (secret_key.empty()) {
 		return {};
 	}
-	std::vector<std::uint8_t> encrypted =
-		encoded_challenge_response(challenge, secret_key);
+	std::vector<std::uint8_t> encrypted = encoded_challenge_response(challenge, secret_key);
 	const std::string encoded = base64_encode(encrypted);
 	std::vector<std::uint8_t> response = {
 		0x01,

@@ -21,8 +21,7 @@ std::mutex random_text_mutex;
 std::string random_text(std::size_t length, std::string_view alphabet) {
     static std::mt19937 generator(std::random_device{}());
     std::lock_guard<std::mutex> lock(random_text_mutex);
-    std::uniform_int_distribution<std::size_t> distribution(
-        0, alphabet.size() - 1);
+    std::uniform_int_distribution<std::size_t> distribution(0, alphabet.size() - 1);
 
     std::string value;
     value.reserve(length);
@@ -140,8 +139,7 @@ const std::string& profile_keepalive_response() {
 }
 
 std::string profile_login_challenge() {
-    return "\\lc\\1\\challenge\\" + random_text(10, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") +
-            "\\id\\1\\final\\";
+    return "\\lc\\1\\challenge\\" + random_text(10, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") + "\\id\\1\\final\\";
 }
 
 std::string profile_login_response(const std::string& request,

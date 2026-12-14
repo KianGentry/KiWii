@@ -36,8 +36,7 @@ void start_worker(std::vector<std::future<void>> &workers,
 void reap_finished_workers(std::vector<std::future<void>> &workers) {
     auto worker = workers.begin();
     while (worker != workers.end()) {
-        if (worker->wait_for(std::chrono::seconds(0)) ==
-            std::future_status::ready) {
+        if (worker->wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
             worker->get();
             worker = workers.erase(worker);
         } else {

@@ -51,8 +51,7 @@ void check_http(std::string_view test_name, const std::string &response,
 		const std::size_t value_end = response.find("\r\n", value_start);
 		const std::string_view length_text(response.data() + value_start,
 			value_end - value_start);
-		const std::size_t declared_length = static_cast<std::size_t>(
-			std::stoull(std::string(length_text)));
+		const std::size_t declared_length = static_cast<std::size_t>(std::stoull(std::string(length_text)));
 		check(test_name, "Content-Length does not match body",
 			declared_length == body.size());
 	}
@@ -132,8 +131,7 @@ void test_connectivity() {
 	check_contains(test_name, response, "Server: BigIP\r\n");
 	check(test_name, "response does not end with ok", response.ends_with("\r\n\r\nok"));
 
-	const std::string get_response =
-		mkwii::nas_response_for_request("GET / HTTP/1.1\r\n\r\n");
+	const std::string get_response = mkwii::nas_response_for_request("GET / HTTP/1.1\r\n\r\n");
 	check(test_name, "GET fallback differs from connectivity response",
 		get_response == response);
 }
@@ -157,8 +155,7 @@ void test_login() {
 
 	const std::string encoded_token = response_parameter(response, "token");
 	const std::string raw_token = base64_decode(encoded_token);
-	const mkwii::LoginCredentials credentials =
-		mkwii::credentials_for_token(raw_token);
+	const mkwii::LoginCredentials credentials = mkwii::credentials_for_token(raw_token);
 	check(test_name, "credentials must resolve from raw token",
 		credentials.token == raw_token);
 	check(test_name, "unknown token must not resolve",
@@ -193,8 +190,7 @@ void test_sake_records() {
 
 	const std::string get_empty = soap_request("GetMyRecords",
 		"<GetMyRecords/>");
-	const std::string empty_response =
-		mkwii::nas_response_for_request(get_empty);
+	const std::string empty_response = mkwii::nas_response_for_request(get_empty);
 	check_http(test_name, empty_response, "Content-Type: text/xml; charset=utf-8\r\n");
 	check_contains(test_name, empty_response,
 		"<GetMyRecordsResult>Success</GetMyRecordsResult>");
@@ -203,8 +199,7 @@ void test_sake_records() {
 	const std::string first_request = soap_request("CreateRecord",
 		"<CreateRecord><loginTicket>ticket-a</loginTicket><gameid>1687</gameid>"
 		"<tableid>FriendInfo</tableid><info>friend-code-a</info></CreateRecord>");
-	const std::string first_response =
-		mkwii::nas_response_for_request(first_request);
+	const std::string first_response = mkwii::nas_response_for_request(first_request);
 	check_contains(test_name, first_response,
 		"<CreateRecordResult>Success</CreateRecordResult>");
 	check_contains(test_name, first_response, "<recordid>1</recordid>");
@@ -212,14 +207,12 @@ void test_sake_records() {
 	const std::string second_request = soap_request("CreateRecord",
 		"<CreateRecord><loginTicket>ticket-a</loginTicket><gameid>1687</gameid>"
 		"<tableid>FriendInfo</tableid><info>friend-code-b</info></CreateRecord>");
-	const std::string second_response =
-		mkwii::nas_response_for_request(second_request);
+	const std::string second_response = mkwii::nas_response_for_request(second_request);
 	check_contains(test_name, second_response, "<recordid>2</recordid>");
 
 	const std::string records_request = soap_request("GetMyRecords",
 		"<GetMyRecords><loginTicket>ticket-a</loginTicket></GetMyRecords>");
-	const std::string records_response =
-		mkwii::nas_response_for_request(records_request);
+	const std::string records_response = mkwii::nas_response_for_request(records_request);
 	check_contains(test_name, records_response, "<recordid>1</recordid>");
 	check_contains(test_name, records_response, "<gameid>1687</gameid>");
 	check_contains(test_name, records_response, "<tableid>FriendInfo</tableid>");
@@ -228,8 +221,7 @@ void test_sake_records() {
 
 	const std::string other_request = soap_request("GetMyRecords",
 		"<GetMyRecords><loginTicket>ticket-b</loginTicket></GetMyRecords>");
-	const std::string other_response =
-		mkwii::nas_response_for_request(other_request);
+	const std::string other_response = mkwii::nas_response_for_request(other_request);
 	check_not_contains(test_name, other_response, "<recordid>1</recordid>");
 	check_contains(test_name, other_response, "<values></values>");
 }

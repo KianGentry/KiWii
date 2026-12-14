@@ -36,10 +36,9 @@ std::uint16_t port_environment(const char* name, std::uint16_t fallback) {
 
     unsigned int port = 0;
     const std::string input(value);
-    const auto parsed = std::from_chars(
-        input.data(), input.data() + input.size(), port);
-    if (parsed.ec != std::errc{} || parsed.ptr != input.data() + input.size() ||
-        port == 0 || port > 65535) {
+    const char* const input_end = input.data() + input.size();
+    const auto parsed = std::from_chars(input.data(), input_end, port);
+    if (parsed.ec != std::errc{} || parsed.ptr != input_end || port == 0 || port > 65535) {
         throw std::runtime_error(std::string("invalid port in environment variable: ") + name);
     }
     return static_cast<std::uint16_t>(port);

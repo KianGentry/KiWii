@@ -8,8 +8,7 @@ int main() {
 	const std::vector<std::uint8_t> request = {
 		0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0x03, 'n', 'a', 's', 0x00, 0x00, 0x01, 0x00, 0x01};
-	const std::vector<std::uint8_t> response =
-		mkwii::dns_a_response(request, "192.168.1.42");
+	const std::vector<std::uint8_t> response = mkwii::dns_a_response(request, "192.168.1.42");
 	assert(response.size() == request.size() + 16);
 	assert(response[0] == 0x12 && response[1] == 0x34);
 	assert(response[2] == 0x81 && response[3] == 0x80);

@@ -41,8 +41,7 @@ std::size_t http_content_length(const std::string &request,
 
         const std::size_t colon = request.find(':', line_start);
         if (colon != std::string::npos && colon < line_end) {
-            const std::string_view name(
-                request.data() + line_start, colon - line_start);
+            const std::string_view name(request.data() + line_start, colon - line_start);
             if (header_name_equals(name, "Content-Length")) {
                 std::size_t value_start = colon + 1;
                 while (value_start < line_end &&
@@ -72,8 +71,7 @@ bool nas_request_complete(const std::string &request) {
         return false;
     }
 
-    const std::size_t content_length =
-        http_content_length(request, header_end);
+    const std::size_t content_length = http_content_length(request, header_end);
     return request.size() >= header_end + 4 + content_length;
 }
 
@@ -85,8 +83,7 @@ std::string receive_nas_request(int client_socket) {
             break;
         }
 
-        const ssize_t received = recv(
-            client_socket, chunk, sizeof(chunk), 0);
+        const ssize_t received = recv(client_socket, chunk, sizeof(chunk), 0);
         if (received > 0) {
             request.append(chunk, static_cast<std::size_t>(received));
             continue;

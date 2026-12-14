@@ -29,8 +29,7 @@ void append_u16_be(std::vector<std::uint8_t> &output, std::uint16_t value) {
 
 void append_address(std::vector<std::uint8_t> &output,
 	const in_addr &address) {
-	const auto *bytes =
-		reinterpret_cast<const std::uint8_t *>(&address.s_addr);
+	const auto *bytes = reinterpret_cast<const std::uint8_t *>(&address.s_addr);
 	output.insert(output.end(), bytes, bytes + 4);
 }
 
@@ -43,8 +42,7 @@ std::vector<std::string> split_fields(const std::string &field_text) {
 			separator == std::string::npos
 				? std::string::npos
 				: separator - field_start;
-		const std::string field =
-			field_text.substr(field_start, field_length);
+		const std::string field = field_text.substr(field_start, field_length);
 		if (!field.empty()) {
 			fields.push_back(field);
 		}
@@ -64,8 +62,7 @@ bool parse_browser_request(const std::vector<std::uint8_t> &packet,
 	if (packet.size() < 15 || packet[2] != 0x00) {
 		return false;
 	}
-	const std::size_t declared_size =
-		(static_cast<std::size_t>(packet[0]) << 8) | packet[1];
+	const std::size_t declared_size = (static_cast<std::size_t>(packet[0]) << 8) | packet[1];
 	if (declared_size != packet.size()) {
 		return false;
 	}
@@ -76,8 +73,7 @@ bool parse_browser_request(const std::vector<std::uint8_t> &packet,
 		offset + browser_challenge_size > packet.size()) {
 		return false;
 	}
-	request.challenge.assign(
-		packet.begin() + offset,
+	request.challenge.assign(packet.begin() + offset,
 		packet.begin() + offset + browser_challenge_size);
 	offset += browser_challenge_size;
 	request.filter = read_c_string(packet, offset);
