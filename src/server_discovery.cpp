@@ -154,6 +154,7 @@ void handle_relay_connection(int relay_socket, SSL_CTX *ssl_context) {
     }
     int packet_size = 0;
     SSL *ssl = nullptr;
+    // tls records begin with 0x16; other connections use the raw path
     if (first_byte == 0x16) {
         ssl = SSL_new(ssl_context);
         if (ssl == nullptr || SSL_set_fd(ssl, client_socket) != 1 || SSL_accept(ssl) != 1) {

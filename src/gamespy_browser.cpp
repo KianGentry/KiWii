@@ -66,6 +66,7 @@ bool parse_browser_request(const std::vector<std::uint8_t> &packet,
 	if (declared_size != packet.size()) {
 		return false;
 	}
+	// packet order: header, game names, challenge, filter, fields, trailer
 	std::size_t offset = browser_header_size;
 	const std::string query_game = read_c_string(packet, offset);
 	request.game_name = read_c_string(packet, offset);

@@ -2,6 +2,7 @@
 #define MKWII_SERVER_INTERNAL_H
 
 #include <cstdint>
+#include <functional>
 #include <string>
 
 #include <openssl/ssl.h>
@@ -9,6 +10,7 @@
 namespace mkwii {
 
 bool send_all(int socket_fd, const char *data, std::size_t size);
+void read_gamespy_messages(int socket_fd, const std::function<void(const std::string &)> &handle_message);
 void set_receive_timeout(int socket_fd, int seconds);
 int open_tcp_socket(std::uint16_t port);
 int open_udp_socket(std::uint16_t port);

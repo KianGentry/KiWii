@@ -151,6 +151,7 @@ std::string profile_login_response(const std::string& request,
     const std::string request_id = request_value(request, "id");
     const std::string client_challenge = request_value(request, "challenge");
     const std::string digest = md5_hex(credentials.challenge);
+    // proof input: digest, 48 spaces, token, both challenges, digest
     const std::string proof_input = digest + std::string(0x30, ' ') +
         credentials.token + server_challenge + client_challenge + digest;
     const std::string proof = md5_hex(proof_input);

@@ -29,6 +29,7 @@ std::string buddy_message(const std::string &command, const std::string &source,
 }
 
 bool send_profile_message(int socket_fd, const std::string &message) {
+    // serialise writes, prevent profile messages interleaving
     std::lock_guard<std::mutex> lock(profile_write_mutex);
     return send_all(socket_fd, message.data(), message.size());
 }
@@ -118,54 +119,38 @@ void handle_profile_connection(int profile_socket) {
     const std::string server_challenge = profile_field_value(login_challenge, "challenge");
     send_profile_message(client_socket, login_challenge);
 
-    std::string request_buffer;
-    char request_chunk[4096];
-    while (true) {
-        const ssize_t packet_size = recv(client_socket, request_chunk, sizeof(request_chunk), 0);
-        if (packet_size <= 0) {
-            break;
+    read_gamespy_messages(client_socket, [&](const std::string &request) {
+        if (is_profile_keepalive(request)) {
+            const std::string &response = profile_keepalive_response();
+            send_profile_message(client_socket, response);
+        } else if (is_profile_login(request)) {
+            const std::string token = profile_request_token(request);
+            credentials = credentials_for_token(token);
+            const std::string response =
+                profile_login_response(request, server_challenge, credentials);
+            send_profile_message(client_socket, response);
+        } else if (is_profile_getprofile(request)) {
+            const std::string response =
+                profile_getprofile_response(request, credentials, firstname, lastname);
+            send_profile_message(client_socket, response);
+        } else if (is_profile_updatepro(request)) {
+            const std::string updated_firstname = profile_field_value(request, "firstname");
+            const std::string updated_lastname = profile_field_value(request, "lastname");
+            if (!updated_firstname.empty()) firstname = updated_firstname;
+            if (!updated_lastname.empty()) lastname = updated_lastname;
+        } else if (is_profile_status(request)) {
+            register_active_profile(credentials.profile_id, client_socket);
+        } else if (is_profile_addbuddy(request)) {
+            const std::string target = profile_field_value(request, "newprofileid");
+            notify_profile_added(credentials.profile_id, target);
+        } else if (is_profile_authadd(request)) {
+            const std::string source = profile_field_value(request, "fromprofileid");
+            accept_profile_request(source, credentials.profile_id);
+        } else if (is_profile_delbuddy(request)) {
+            const std::string target = profile_field_value(request, "delprofileid");
+            remove_profile_buddy(credentials.profile_id, target);
         }
-        request_buffer.append(request_chunk, static_cast<std::size_t>(packet_size));
-        while (true) {
-            const std::size_t message_end = request_buffer.find("\\final\\");
-            if (message_end == std::string::npos) {
-                break;
-            }
-            const std::size_t message_size = message_end + 7;
-            const std::string request = request_buffer.substr(0, message_size);
-            request_buffer.erase(0, message_size);
-            if (is_profile_keepalive(request)) {
-                const std::string &response = profile_keepalive_response();
-                send_profile_message(client_socket, response);
-            } else if (is_profile_login(request)) {
-                const std::string token = profile_request_token(request);
-                credentials = credentials_for_token(token);
-                const std::string response =
-                    profile_login_response(request, server_challenge, credentials);
-                send_profile_message(client_socket, response);
-            } else if (is_profile_getprofile(request)) {
-                const std::string response =
-                    profile_getprofile_response(request, credentials, firstname, lastname);
-                send_profile_message(client_socket, response);
-            } else if (is_profile_updatepro(request)) {
-                const std::string updated_firstname = profile_field_value(request, "firstname");
-                const std::string updated_lastname = profile_field_value(request, "lastname");
-                if (!updated_firstname.empty()) firstname = updated_firstname;
-                if (!updated_lastname.empty()) lastname = updated_lastname;
-            } else if (is_profile_status(request)) {
-                register_active_profile(credentials.profile_id, client_socket);
-            } else if (is_profile_addbuddy(request)) {
-                const std::string target = profile_field_value(request, "newprofileid");
-                notify_profile_added(credentials.profile_id, target);
-            } else if (is_profile_authadd(request)) {
-                const std::string source = profile_field_value(request, "fromprofileid");
-                accept_profile_request(source, credentials.profile_id);
-            } else if (is_profile_delbuddy(request)) {
-                const std::string target = profile_field_value(request, "delprofileid");
-                remove_profile_buddy(credentials.profile_id, target);
-            }
-        }
-    }
+    });
     unregister_active_profile(credentials.profile_id, client_socket);
     close(client_socket);
 }

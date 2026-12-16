@@ -67,6 +67,7 @@ std::string challenge_text() {
 
 std::vector<std::uint8_t>
 rc4_transform(std::string_view key, const std::vector<std::uint8_t> &input) {
+	// schedule rc4 state, xor input with the generated stream
 	std::vector<std::uint8_t> state(256);
 	for (std::size_t index = 0; index < state.size(); ++index) {
 		state[index] = static_cast<std::uint8_t>(index);
@@ -182,6 +183,7 @@ std::vector<std::uint8_t> qr_challenge_response(std::uint32_t session_id, const 
 	}
 
 	std::ostringstream challenge;
+	// challenge suffix: marker, ipv4 octets, port, uppercase hexadecimal
 	challenge << challenge_text() << "00" << std::uppercase << std::hex
 			<< std::setfill('0') << std::setw(2) << octets[0] << std::setw(2)
 			<< octets[1] << std::setw(2) << octets[2] << std::setw(2) << octets[3]

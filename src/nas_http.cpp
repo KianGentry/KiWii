@@ -42,6 +42,7 @@ std::string base64_encode(std::string_view value) {
 
 		encoded += alphabet[(chunk >> 18) & 0x3f];
 		encoded += alphabet[(chunk >> 12) & 0x3f];
+		// nintendo uses asterisks for missing base64 characters
 		encoded += index + 1 < value.size() ? alphabet[(chunk >> 6) & 0x3f] : '*';
 		encoded += index + 2 < value.size() ? alphabet[chunk & 0x3f] : '*';
 	}

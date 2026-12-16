@@ -19,9 +19,12 @@ See [LAN setup](docs/lan-setup.md) for port permissions and troubleshooting.
 docker compose up -d
 ```
 
-The container currently provides health, GameSpy QR registration, the initial
-GameSpy NATNEG acknowledgement, the GameSpy player-search response, and the
-plain HTTP NAS connectivity response. See TODO for what is unfinished.
+Compose runs the same server as a native build and publishes its health, DNS
+(TCP/UDP), NAS HTTP, GameSpy QR, NATNEG, browser, profile, Player Search,
+GameStats, and relay (TCP) listeners. Several protocol handlers are still
+partial and do not yet support a complete gameplay session; for example, the
+browser currently returns an empty server list and relay traffic is not yet
+forwarded. See TODO for current implementation status.
 
 ## From source
 

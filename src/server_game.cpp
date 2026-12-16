@@ -80,8 +80,8 @@ void handle_natneg_control_packet(int natneg_socket,
 
 void prune_natneg_sessions(
     std::chrono::steady_clock::time_point now) {
-    for (auto session_iterator = natneg_sessions.begin();
-         session_iterator != natneg_sessions.end();) {
+    // discard sessions idle for 30 seconds
+    for (auto session_iterator = natneg_sessions.begin(); session_iterator != natneg_sessions.end();) {
         const bool active = std::any_of(
             session_iterator->second.begin(), session_iterator->second.end(),
             [now](const auto &entry) {
@@ -112,6 +112,7 @@ std::vector<NatNegDelivery> record_natneg_client(
 
     auto first = session.begin();
     auto second = std::next(first);
+    // pair client indices, build reciprocal connect packets
     deliveries.push_back({
         natneg_connect(first->second.init_packet, second->second.client),
         first->second.endpoint});

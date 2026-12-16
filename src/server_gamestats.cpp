@@ -1,7 +1,6 @@
 #include "mkwii/server_internal.h"
 
 #include <algorithm>
-#include <array>
 #include <random>
 #include <string>
 #include <string_view>
@@ -62,25 +61,9 @@ void handle_gamestats_connection(int gamestats_socket) {
         return;
     }
 
-    std::string request_buffer;
-    std::array<char, 4096> request_chunk{};
-    while (true) {
-        const ssize_t packet_size = recv(client_socket, request_chunk.data(), request_chunk.size(), 0);
-        if (packet_size <= 0) {
-            break;
-        }
-        request_buffer.append(request_chunk.data(), static_cast<std::size_t>(packet_size));
-        while (true) {
-            const std::size_t message_end = request_buffer.find("\\final\\");
-            if (message_end == std::string::npos) {
-                break;
-            }
-            const std::size_t message_size = message_end + 7;
-            const std::string message = request_buffer.substr(0, message_size);
-            request_buffer.erase(0, message_size);
-            handle_message(client_socket, message);
-        }
-    }
+    read_gamespy_messages(client_socket, [client_socket](const std::string &message) {
+        handle_message(client_socket, message);
+    });
     close(client_socket);
 }
 

@@ -1,9 +1,12 @@
 #include "mkwii/server_internal.h"
 
 #include <arpa/inet.h>
+#include <array>
 #include <cerrno>
 #include <cstring>
+#include <iostream>
 #include <netinet/in.h>
+#include <string_view>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -31,6 +34,48 @@ bool send_all(int socket_fd, const char *data, std::size_t size) {
         sent += static_cast<std::size_t>(result);
     }
     return true;
+}
+
+void read_gamespy_messages(int socket_fd,
+    const std::function<void(const std::string &)> &handle_message) {
+    constexpr std::string_view terminator = "\\final\\";
+    constexpr std::size_t max_message_size = 8192;
+    std::array<char, 4096> chunk{};
+    std::string buffer;
+
+    while (true) {
+        const ssize_t received = recv(socket_fd, chunk.data(), chunk.size(), 0);
+        if (received < 0 && errno == EINTR) {
+            continue;
+        }
+        if (received <= 0) {
+            break;
+        }
+
+        buffer.append(chunk.data(), static_cast<std::size_t>(received));
+        std::size_t message_start = 0;
+        while (true) {
+            const std::size_t terminator_start =
+                buffer.find(terminator, message_start);
+            if (terminator_start == std::string::npos) {
+                break;
+            }
+
+            const std::size_t message_end = terminator_start + terminator.size();
+            if (message_end - message_start > max_message_size) {
+                std::cerr << "GameSpy message exceeded size limit\n";
+                return;
+            }
+            handle_message(buffer.substr(message_start, message_end - message_start));
+            message_start = message_end;
+        }
+
+        buffer.erase(0, message_start);
+        if (buffer.size() > max_message_size) {
+            std::cerr << "GameSpy message exceeded size limit\n";
+            return;
+        }
+    }
 }
 
 void set_receive_timeout(int socket_fd, int seconds) {

@@ -13,6 +13,7 @@ std::uint16_t read_u16_be(const std::vector<std::uint8_t> &packet,
 }
 
 bool valid_query_header(const std::vector<std::uint8_t> &request) {
+	// accept standard requests with one question
 	return (request[2] & 0x80) == 0 &&
 		(request[2] & 0x78) == 0 &&
 		read_u16_be(request, 4) == 1;
@@ -20,6 +21,7 @@ bool valid_query_header(const std::vector<std::uint8_t> &request) {
 
 bool read_question_end(const std::vector<std::uint8_t> &request,
 	std::size_t &question_end) {
+	// walk uncompressed labels to the root terminator
 	std::size_t offset = 12;
 	std::size_t name_length = 0;
 	while (offset < request.size()) {
@@ -79,6 +81,7 @@ std::vector<std::uint8_t> dns_a_response(
 	response[6] = 0x00;
 	response[7] = 0x01;
 	response[8] = response[9] = response[10] = response[11] = 0x00;
+	// point the answer name back to the question name at offset 12
 	response.insert(response.end(), {0xc0, 0x0c, 0x00, 0x01, 0x00, 0x01,
 		0x00, 0x00, 0x00, 0x3c, 0x00, 0x04,
 		static_cast<std::uint8_t>(octets[0]), static_cast<std::uint8_t>(octets[1]),
